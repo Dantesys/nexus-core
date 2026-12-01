@@ -53,8 +53,9 @@ public final class RelicMasteryCheck {
         e = KreftyRules.parse("#c:ores=16");
         check(e != null && e.tag() && e.key().equals("c:ores") && e.minLevel() == 1, "Parse tag rule without level");
         check(KreftyRules.parse("lixo") == null && KreftyRules.parse("a=b@c") == null && KreftyRules.parse("x=-1") == null, "Reject invalid rules");
-        check(KreftyRules.areaCost(30, 1000) == 130, "Area cost by volume");
-        check(KreftyRules.hasFinalRank(680) && !KreftyRules.hasFinalRank(679), "Instant build needs capacity A");
+        check(KreftyRules.PALETTE_FAMILIES[0].equals("concrete"), "Simple Palette places concrete");
+        check(KreftyRules.fits(new net.minecraft.core.BlockPos(0, 0, 0), new net.minecraft.core.BlockPos(0, 0, 0).offset(31, 0, 0), 32)
+                && !KreftyRules.fits(new net.minecraft.core.BlockPos(0, 0, 0), new net.minecraft.core.BlockPos(0, 0, 0).offset(32, 0, 0), 32), "Blueprint side limit");
 
         // Escordy
         check(EscordyEffects.normalLimit(1) == 10 && EscordyEffects.normalLimit(20) == 20, "Charge limit 10 to 20");

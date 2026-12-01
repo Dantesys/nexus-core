@@ -22,7 +22,7 @@ import org.dantesys.nexus.magic.MagicStatus;
 import org.dantesys.nexus.relic.RelicItem;
 
 public class ModNetwork {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final double MANA_TRANSFER_RANGE = 10.0D;
     private static final int BASE_MANA_PER_SECOND = 50;
     private static final int MAX_RESONANCE = 1000;
@@ -54,6 +54,12 @@ public class ModNetwork {
                     int degrees = org.dantesys.nexus.items.PlantaItem.rotation(off).ordinal() * 90;
                     player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.nexus.modnetwork.planta_girada", degrees), true);
                 });
+        registrar.playToServer(KreftyPalettePayload.TYPE, KreftyPalettePayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) org.dantesys.nexus.relic.KreftyEffects.cyclePalette(player, payload.next());
+                });
+        // Handler no cliente: NexusClient.registerClientPayloads.
+        registrar.playToClient(KreftyHologramPayload.TYPE, KreftyHologramPayload.STREAM_CODEC);
         registrar.playToServer(RiftyStepPayload.TYPE, RiftyStepPayload.STREAM_CODEC,
                 (payload, context) -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;

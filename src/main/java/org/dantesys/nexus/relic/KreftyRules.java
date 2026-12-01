@@ -5,13 +5,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.dantesys.nexus.Config;
 import org.dantesys.nexus.Nexus;
-import org.dantesys.nexus.util.Ranks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,27 +28,26 @@ public final class KreftyRules {
     /** Spawner e blocos de criativo; blocos inquebraveis tambem sao sempre bloqueados. */
     public static final TagKey<Block> BLOCKED = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Nexus.MODID, "krefty_bloqueados"));
 
-    public static final int MAX_TARGET_DISTANCE = 32, COPY_DISTANCE = 5;
-    // Nv 5 — Area de Construcao
-    public static final int BUILD_AREA_MANA = 30, BUILD_AREA_COOLDOWN = 600, BUILD_AREA_DURATION = 1200;
-    public static final float BRICK_DAMAGE = 2;
-    public static final int HELMET_WEAR = 2;
-    // Nv 10 — Copia "Perfeita"
-    public static final int COPY_MANA = 10, COPY_COOLDOWN = 20;
-    // Nv 15 — Area de Demolicao
-    public static final int DEMOLITION_MANA = 40, DEMOLITION_COOLDOWN = 600, DEMOLITION_DURATION = 600;
-    public static final float DEBRIS_DAMAGE = 2;
-    public static final int DEBRIS_EFFECT_TICKS = 60;
-    /** Mana extra das areas por bloco de volume. */
-    public static final double AREA_MANA_PER_BLOCK = 0.1;
-    public static final int AREA_PULSE = 20;
-    /** As areas sobem esta altura acima dos pontos marcados (que normalmente sao o chao). */
-    public static final int AREA_HEIGHT_ABOVE = 3;
+    public static final int MAX_TARGET_DISTANCE = 32;
     // Nv 20 — Construcao Instantanea
-    public static final Ranks FINAL_CAPACITY_RANK = Ranks.A;
     public static final int FINAL_COOLDOWN = 6000, BUILD_TICKS = 30, FINAL_HUNGER = 6;
     // XP tematica: colocar blocos
     public static final int XP_PER_BLOCK = 1, BLUEPRINT_BLOCKS_PER_XP = 10;
+
+    /** Nv 10/15 — Paleta: familias de blocos coloridos. A Paleta simples usa so a primeira (concreto). */
+    public static final String[] PALETTE_FAMILIES = {"concrete", "concrete_powder","concrete_slab","concrete_stairs", "wool","wool_slab","wool_stairs", "carpet", "terracotta",
+            "glazed_terracotta", "stained_glass", "stained_glass_pane"};
+
+    private static List<ColorCollection<Block>> paletteCollections() {
+        return List.of(Blocks.CONCRETE, Blocks.CONCRETE_POWDER,Blocks.CONCRETE_SLAB,Blocks.CONCRETE_STAIRS, Blocks.WOOL,
+                Blocks.WOOL_SLAB,Blocks.WOOL_STAIRS,Blocks.CARPET, Blocks.DYED_TERRACOTTA,
+                Blocks.GLAZED_TERRACOTTA, Blocks.STAINED_GLASS, Blocks.STAINED_GLASS_PANE);
+    }
+
+    public static Block paletteBlock(DyeColor color, int family) {
+        List<ColorCollection<Block>> families = paletteCollections();
+        return families.get(Math.floorMod(family, families.size())).pick(color);
+    }
 
     public record BlockRule(int cost, int minLevel) {}
     record Entry(String key, boolean tag, int cost, int minLevel) {}
@@ -102,25 +103,13 @@ public final class KreftyRules {
         return state.isAir() || state.is(BLOCKED) || state.getDestroySpeed(level, pos) < 0;
     }
 
-    /** Blocos de duas partes (portas, camas, plantas altas) so pela outra mao. */
+    /** Blocos de duas partes (portas, camas, plantas altas) nao podem ser carregados. */
     public static boolean isMultiPart(BlockState state) {
         return state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
-    }
-
-    public static int areaCost(int base, int volume) {
-        return base + (int) Math.ceil(Math.max(0, volume) * AREA_MANA_PER_BLOCK);
     }
 
     public static boolean fits(BlockPos a, BlockPos b, int maxSide) {
         return Math.abs(a.getX() - b.getX()) < maxSide && Math.abs(a.getY() - b.getY()) < maxSide
                 && Math.abs(a.getZ() - b.getZ()) < maxSide;
-    }
-
-    public static int volume(BlockPos a, BlockPos b) {
-        return (Math.abs(a.getX() - b.getX()) + 1) * (Math.abs(a.getY() - b.getY()) + 1) * (Math.abs(a.getZ() - b.getZ()) + 1);
-    }
-
-    public static boolean hasFinalRank(int capacity) {
-        return Ranks.of(capacity).ordinal() >= FINAL_CAPACITY_RANK.ordinal();
     }
 }

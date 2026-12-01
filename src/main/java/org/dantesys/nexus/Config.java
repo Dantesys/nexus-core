@@ -14,7 +14,6 @@ public class Config {
     // ---------- Krefty ----------
     public static final ModConfigSpec.IntValue KREFTY_DEFAULT_COST;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KREFTY_BLOCK_COSTS;
-    public static final ModConfigSpec.IntValue KREFTY_MAX_AREA_SIDE;
     public static final ModConfigSpec.IntValue KREFTY_MAX_BLUEPRINT_SIDE;
 
     static {
@@ -33,9 +32,6 @@ public class Config {
                         "minecraft:iron_block=24@5", "minecraft:copper_block=8@5", "#c:storage_blocks=24@10",
                         "#c:obsidians=8@5", "minecraft:crying_obsidian=12@5", "#minecraft:shulker_boxes=32@10"),
                         () -> "minecraft:stone=1@1", o -> o instanceof String text && text.contains("="));
-        KREFTY_MAX_AREA_SIDE = BUILDER
-                .comment("Lado maximo das Areas de Construcao e de Demolicao.")
-                .defineInRange("ladoMaximoArea", 16, 2, 64);
         KREFTY_MAX_BLUEPRINT_SIDE = BUILDER
                 .comment("Lado maximo de uma planta da Construcao Instantanea.")
                 .defineInRange("ladoMaximoPlanta", 32, 2, 64);

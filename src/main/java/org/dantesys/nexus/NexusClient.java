@@ -180,7 +180,19 @@ public class NexusClient {
     }
 
     @SubscribeEvent
+    static void registerClientPayloads(net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent event) {
+        event.register(org.dantesys.nexus.network.KreftyHologramPayload.TYPE,
+                (payload, context) -> org.dantesys.nexus.client.KreftyHologram.receive(payload));
+    }
+
+    @SubscribeEvent
     static void onRelicScroll(InputEvent.MouseScrollingEvent event) {
+        if (event.getScrollDeltaY() != 0 && org.dantesys.nexus.client.KreftyHologram.paletteScroll()) {
+            // Paleta Completa da Krefty: a Krefty so tem uma ativa, entao Shift + scroll troca o bloco colorido.
+            event.setCanceled(true);
+            ClientPacketDistributor.sendToServer(new org.dantesys.nexus.network.KreftyPalettePayload(event.getScrollDeltaY() < 0));
+            return;
+        }
         if (!canSelectRelic() || event.getScrollDeltaY() == 0) return;
         event.setCanceled(true);
         ClientPacketDistributor.sendToServer(new org.dantesys.nexus.network.SelectRelicSkillPayload(event.getScrollDeltaY() < 0));
