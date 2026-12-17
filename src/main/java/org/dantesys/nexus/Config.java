@@ -41,7 +41,6 @@ public class Config {
 
     // ---------- Orix ----------
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORIX_SONAR_COLORS;
-    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORIX_MIDAS;
     // ---------- Bastry ----------
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BASTRY_CONVERSIONS;
     // ---------- Skopy ----------
@@ -63,17 +62,6 @@ public class Config {
                         "c:ores/gold=FCEE4B", "c:ores/redstone=FF2020", "c:ores/lapis=2050E0", "c:ores/diamond=4AEDD9",
                         "c:ores/emerald=17DD62", "c:ores/quartz=F0E8DD", "c:ores/netherite_scrap=8A5A40", "c:ores=FFFFFF"),
                         () -> "c:ores=FFFFFF", text);
-        ORIX_MIDAS = BUILDER.comment("Toque de Midas: \"bloco=resultado\". Pedra, ardosia e pedra negra viram minerio sorteado (fixo no codigo).")
-                .defineListAllowEmpty("midas", java.util.List.of(
-                        "minecraft:iron_ore=minecraft:raw_iron_block", "minecraft:deepslate_iron_ore=minecraft:raw_iron_block",
-                        "minecraft:copper_ore=minecraft:raw_copper_block", "minecraft:deepslate_copper_ore=minecraft:raw_copper_block",
-                        "minecraft:gold_ore=minecraft:raw_gold_block", "minecraft:deepslate_gold_ore=minecraft:raw_gold_block",
-                        "minecraft:nether_gold_ore=minecraft:raw_gold_block",
-                        "minecraft:coal_ore=minecraft:lapis_ore", "minecraft:deepslate_coal_ore=minecraft:deepslate_lapis_ore",
-                        "minecraft:lapis_ore=minecraft:redstone_ore", "minecraft:deepslate_lapis_ore=minecraft:deepslate_redstone_ore",
-                        "minecraft:redstone_ore=minecraft:diamond_ore", "minecraft:deepslate_redstone_ore=minecraft:deepslate_diamond_ore",
-                        "minecraft:diamond_ore=minecraft:emerald_ore", "minecraft:deepslate_diamond_ore=minecraft:deepslate_emerald_ore",
-                        "minecraft:nether_quartz_ore=minecraft:ancient_debris"), () -> "a=b", text);
         BUILDER.pop();
         BUILDER.push("bastry");
         BASTRY_CONVERSIONS = BUILDER.comment("Intocavel: efeito negativo=efeito positivo.")

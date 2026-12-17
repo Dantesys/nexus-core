@@ -5,17 +5,20 @@ import net.minecraft.world.item.ItemStack;
 import org.dantesys.nexus.items.ModToolMaterial;
 import org.dantesys.nexus.util.MatrizModos;
 
-/** Brekry: picareta focada em quebrar blocos e abrir caminho. */
+/** Brekry: picareta focada em quebrar blocos e abrir caminho. Modelo unico em todos os estagios. */
 public final class BrekryItem extends RelicItem {
+    public static final int SLOT_FRAGILITY = 0, SLOT_TUNNEL = 1, SLOT_FRAGILITY_II = 2, SLOT_CLEANUP = 3, SLOT_CREATIVE = 4;
+
     public BrekryItem(Properties properties) {
         super(properties.pickaxe(ModToolMaterial.RELIC, 1.0F, -2.8F), MatrizModos.MARTELO, 0, 0, 2,
-                RelicSkill.active(Component.translatable("relic.nexus.brekry.dinamite"), BrekryEffects.DYNAMITE_MANA, BrekryEffects::dynamite),
+                // Fragilidade e Fragilidade II: tratadas no BreakSpeed de BrekryEffects (quebra instantanea por tag).
+                RelicSkill.passive(Component.translatable("relic.nexus.brekry.fragilidade"), 0, (p, s, c) -> false),
                 RelicSkill.active(Component.translatable("relic.nexus.brekry.tunel"), BrekryEffects.TUNNEL_MANA, BrekryEffects::tunnel),
-                RelicSkill.active(Component.translatable("relic.nexus.brekry.frenesi"), BrekryEffects.FRENZY_MANA, BrekryEffects::frenzy),
+                RelicSkill.passive(Component.translatable("relic.nexus.brekry.fragilidade_ii"), 0, (p, s, c) -> false),
                 RelicSkill.active(Component.translatable("relic.nexus.brekry.limpeza"), BrekryEffects.CLEANUP_MANA, BrekryEffects::cleanup),
-                new RelicSkill(Component.translatable("relic.nexus.brekry.breakable"), RelicSkill.Kind.ACTIVE,
-                        Component.translatable("relic.nexus.brekry.afinidade_rank_a_ou_maior"),
-                        BrekryEffects::canBreakable, BrekryEffects::breakable, BrekryEffects.BREAKABLE_MANA));
+                new RelicSkill(Component.translatable("relic.nexus.brekry.criativo"), RelicSkill.Kind.ACTIVE,
+                        Component.translatable("relic.nexus.brekry.requisito_criativo", BrekryEffects.CREATIVE_TNT),
+                        BrekryEffects::canCreative, BrekryEffects::creative, BrekryEffects.CREATIVE_MANA));
     }
 
     @Override public Component skillDescription(int slot) {
@@ -24,11 +27,10 @@ public final class BrekryItem extends RelicItem {
 
     @Override public int getCooldownTicks(ItemStack stack, int slot) {
         int ticks = switch (slot) {
-            case 0 -> BrekryEffects.DYNAMITE_COOLDOWN;
-            case 1 -> BrekryEffects.TUNNEL_COOLDOWN;
-            case 2 -> BrekryEffects.FRENZY_COOLDOWN;
-            case 3 -> BrekryEffects.CLEANUP_COOLDOWN;
-            default -> BrekryEffects.BREAKABLE_COOLDOWN;
+            case SLOT_TUNNEL -> BrekryEffects.TUNNEL_COOLDOWN;
+            case SLOT_CLEANUP -> BrekryEffects.CLEANUP_COOLDOWN;
+            case SLOT_CREATIVE -> BrekryEffects.CREATIVE_COOLDOWN;
+            default -> 0;
         };
         return Math.max(0, (int) Math.round(modify(stack, RelicAttribute.COOLDOWN, ticks)));
     }
